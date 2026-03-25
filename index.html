@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FORMA — Brand Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Syne+Mono&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0D0D0D;
+  --cream:#F4F0E8;
+  --coral:#FF4D2E;
+  --mint:#B8F0D4;
+  --lavender:#C8B8FF;
+  --gold:#E8C84A;
+  --font-sans:'Syne',sans-serif;
+  --font-mono:'Syne Mono',monospace;
+  --font-serif:'Cormorant Garamond',serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink);font-family:var(--font-sans);overflow-x:hidden;cursor:none}
+
+/* CUSTOM CURSOR */
+.cursor{position:fixed;width:12px;height:12px;background:var(--coral);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:transform 0.1s,width 0.3s,height 0.3s,background 0.3s;mix-blend-mode:multiply}
+.cursor-ring{position:fixed;width:40px;height:40px;border:1px solid var(--ink);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:transform 0.15s ease,width 0.3s,height 0.3s,border-color 0.3s;mix-blend-mode:multiply}
+body:hover .cursor{opacity:1}
+
+/* PAGE SYSTEM */
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:24px 48px;display:flex;align-items:center;justify-content:space-between;mix-blend-mode:multiply}
+.nav-logo{font-size:28px;font-weight:800;letter-spacing:6px;color:var(--ink);cursor:pointer}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink);cursor:pointer;text-decoration:none;position:relative;padding:4px 0}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:var(--coral);transition:width 0.3s}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+
+/* ═══ HOME PAGE ═══ */
+#home{background:var(--cream)}
+
+.hero-home{
+  min-height:100vh;
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  padding:120px 48px 48px;
+  position:relative;overflow:hidden;
+}
+
+.hero-ticker{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:3px;color:rgba(13,13,13,0.4);
+  display:flex;gap:40px;margin-bottom:40px;
+  animation:fadeIn 1s ease both;
+}
+.ticker-dot{width:6px;height:6px;background:var(--coral);border-radius:50%;display:inline-block;vertical-align:middle;margin-right:8px}
+
+.hero-main{display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+
+.hero-title-wrap{position:relative;overflow:hidden}
+.hero-title{
+  font-size:clamp(80px,13vw,200px);
+  font-weight:800;
+  line-height:0.88;
+  letter-spacing:-4px;
+  color:var(--ink);
+}
+.hero-title .outline{
+  -webkit-text-stroke:2px var(--ink);
+  color:transparent;
+}
+.hero-title .coral{color:var(--coral)}
+
+.hero-sub-row{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  margin-top:40px;
+  gap:40px;
+}
+.hero-desc{
+  font-family:var(--font-serif);
+  font-size:20px;
+  font-style:italic;
+  line-height:1.6;
+  color:rgba(13,13,13,0.6);
+  max-width:380px;
+  font-weight:300;
+}
+.hero-cta-wrap{display:flex;gap:16px;align-items:center}
+.btn-blob{
+  background:var(--coral);
+  color:#fff;
+  border:none;
+  padding:18px 40px;
+  font-family:var(--font-sans);
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  cursor:pointer;
+  border-radius:100px;
+  transition:transform 0.3s,box-shadow 0.3s;
+}
+.btn-blob:hover{transform:scale(1.05);box-shadow:6px 6px 0 var(--ink)}
+.btn-ghost{
+  background:transparent;
+  color:var(--ink);
+  border:2px solid var(--ink);
+  padding:17px 40px;
+  font-family:var(--font-sans);
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  cursor:pointer;
+  border-radius:100px;
+  transition:background 0.3s,color 0.3s;
+}
+.btn-ghost:hover{background:var(--ink);color:var(--cream)}
+
+/* BG decoration */
+.hero-bg-circle{
+  position:absolute;right:-200px;top:50%;transform:translateY(-50%);
+  width:700px;height:700px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--mint),var(--lavender));
+  opacity:0.5;
+  animation:float 8s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(-52%) scale(1.04)}}
+
+/* Marquee */
+.marquee-bar{
+  background:var(--ink);
+  padding:16px 0;overflow:hidden;
+  border-top:1px solid rgba(13,13,13,0.1);
+}
+.marquee-track{display:inline-flex;animation:marquee 18s linear infinite;white-space:nowrap}
+.marquee-word{
+  font-size:14px;font-weight:700;letter-spacing:4px;text-transform:uppercase;
+  color:var(--cream);padding:0 32px;
+}
+.marquee-sep{color:var(--coral);padding:0 8px}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* WORK GRID */
+.work-section{padding:100px 48px}
+.section-label{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:3px;text-transform:uppercase;
+  color:rgba(13,13,13,0.4);margin-bottom:64px;
+  display:flex;align-items:center;gap:16px;
+}
+.section-label::before{content:'';display:block;width:32px;height:1px;background:var(--coral)}
+
+.work-grid{
+  display:grid;
+  grid-template-columns:1.4fr 1fr;
+  grid-template-rows:auto auto;
+  gap:16px;
+}
+.work-card{
+  overflow:hidden;position:relative;cursor:pointer;
+  background:var(--ink);
+}
+.work-card:nth-child(2){grid-row:span 1}
+.work-card:nth-child(3){grid-column:2}
+
+.work-inner{
+  width:100%;height:420px;
+  display:flex;flex-direction:column;
+  align-items:flex-start;justify-content:flex-end;
+  padding:32px;position:relative;overflow:hidden;
+}
+.work-card:nth-child(1) .work-inner{background:linear-gradient(135deg,#1a0a2e,#4a1a6e);height:480px}
+.work-card:nth-child(2) .work-inner{background:linear-gradient(135deg,#0d2e1a,#1a6e3a)}
+.work-card:nth-child(3) .work-inner{background:linear-gradient(135deg,#2e1a0a,#8e4a1a);height:340px}
+
+.work-tag{
+  position:absolute;top:24px;right:24px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,0.5);
+  background:rgba(255,255,255,0.08);
+  padding:6px 12px;border-radius:100px;
+}
+.work-title{
+  font-family:var(--font-serif);font-size:36px;font-style:italic;color:#fff;
+  line-height:1.2;margin-bottom:12px;
+  transform:translateY(20px);opacity:0;
+  transition:transform 0.4s,opacity 0.4s;
+}
+.work-meta{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,0.5);
+  transform:translateY(20px);opacity:0;
+  transition:transform 0.4s 0.06s,opacity 0.4s 0.06s;
+}
+.work-arrow{
+  position:absolute;top:24px;left:24px;
+  font-size:20px;color:#fff;opacity:0;
+  transition:opacity 0.3s,transform 0.3s;transform:rotate(-45deg);
+}
+.work-card:hover .work-title,.work-card:hover .work-meta{transform:none;opacity:1}
+.work-card:hover .work-arrow{opacity:1;transform:rotate(0deg)}
+
+/* Abstract shapes in cards */
+.shape{position:absolute;border-radius:50%}
+.s1{width:300px;height:300px;background:rgba(255,255,255,0.04);top:-80px;right:-80px}
+.s2{width:180px;height:180px;background:rgba(255,255,255,0.06);bottom:80px;left:40px}
+
+/* SERVICES */
+.services-section{padding:100px 48px;background:var(--ink)}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(244,240,232,0.08);margin-top:64px}
+.service-item{
+  padding:52px 40px;background:var(--ink);
+  transition:background 0.4s;
+}
+.service-item:hover{background:#1a1a1a}
+.service-num{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:2px;color:var(--coral);
+  margin-bottom:24px;
+}
+.service-title{
+  font-family:var(--font-sans);font-size:28px;font-weight:700;color:var(--cream);
+  line-height:1.2;margin-bottom:16px;
+}
+.service-desc{font-size:14px;line-height:1.7;color:rgba(244,240,232,0.45)}
+.service-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tag{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:1px;
+  color:rgba(244,240,232,0.4);border:1px solid rgba(244,240,232,0.15);
+  padding:6px 12px;border-radius:100px;
+}
+
+/* PROCESS */
+.process-section{padding:100px 48px}
+.process-list{margin-top:64px}
+.process-item{
+  display:grid;grid-template-columns:80px 1fr 200px;gap:40px;
+  align-items:center;padding:32px 0;
+  border-bottom:1px solid rgba(13,13,13,0.1);
+  transition:padding-left 0.3s;cursor:default;
+}
+.process-item:hover{padding-left:24px}
+.process-step{font-family:var(--font-mono);font-size:13px;letter-spacing:2px;color:var(--coral)}
+.process-name{font-size:32px;font-weight:700;letter-spacing:-1px}
+.process-desc{font-size:13px;line-height:1.6;color:rgba(13,13,13,0.5);text-align:right}
+
+/* ═══ ABOUT PAGE ═══ */
+#about{background:var(--cream);padding-top:72px}
+.about-split{
+  display:grid;grid-template-columns:1fr 1fr;min-height:100vh;
+}
+.about-left{
+  background:var(--ink);padding:100px 64px;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.about-big-text{
+  font-size:clamp(60px,7vw,100px);font-weight:800;line-height:0.9;
+  letter-spacing:-3px;color:var(--cream);
+}
+.about-big-text .accent{
+  -webkit-text-stroke:2px var(--cream);color:transparent;display:block;
+}
+.about-stat-list{margin-top:64px;display:flex;flex-direction:column;gap:24px}
+.about-stat{
+  display:flex;gap:20px;align-items:flex-start;
+  padding:20px;background:rgba(244,240,232,0.04);
+  border-left:3px solid var(--coral);
+}
+.about-stat-num{font-size:42px;font-weight:800;color:var(--coral);line-height:1}
+.about-stat-text{font-size:13px;color:rgba(244,240,232,0.5);line-height:1.5;padding-top:8px}
+
+.about-right{padding:100px 64px;display:flex;flex-direction:column;justify-content:center}
+.about-manifesto{
+  font-family:var(--font-serif);font-size:26px;font-weight:300;
+  line-height:1.6;color:var(--ink);margin-bottom:40px;
+}
+.about-manifesto em{font-style:italic;color:var(--coral)}
+.about-body-text{font-size:15px;line-height:1.8;color:rgba(13,13,13,0.55);margin-bottom:20px}
+
+.team-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:64px;padding:0 48px 64px}
+.team-bubble{
+  padding:40px 32px;background:var(--ink);text-align:center;
+  position:relative;overflow:hidden;transition:transform 0.3s;
+}
+.team-bubble:hover{transform:translateY(-8px)}
+.team-glyph{font-size:48px;margin-bottom:16px}
+.team-name{font-size:18px;font-weight:700;color:var(--cream);margin-bottom:6px}
+.team-role{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--coral)}
+.team-bubble-bg{
+  position:absolute;inset:0;opacity:0.03;
+  background:radial-gradient(circle at 50% 0%,var(--coral),transparent 70%);
+}
+
+/* ═══ CONTACT PAGE ═══ */
+#contact{background:var(--cream);padding-top:72px}
+.contact-full{padding:100px 48px}
+.contact-head{
+  display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:end;margin-bottom:80px;
+}
+.contact-big{
+  font-size:clamp(60px,9vw,130px);font-weight:800;line-height:0.9;letter-spacing:-3px;
+}
+.contact-big span{display:block;-webkit-text-stroke:2px var(--ink);color:transparent}
+.contact-intro{
+  font-family:var(--font-serif);font-size:20px;font-style:italic;
+  color:rgba(13,13,13,0.6);line-height:1.6;font-weight:300;
+}
+
+.contact-body{display:grid;grid-template-columns:1.2fr 1fr;gap:80px}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.field{margin-bottom:28px}
+.field-label{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:rgba(13,13,13,0.4);margin-bottom:10px;display:block;
+}
+.field-input,.field-select,.field-textarea{
+  width:100%;background:transparent;
+  border:none;border-bottom:1px solid rgba(13,13,13,0.2);
+  color:var(--ink);font-family:var(--font-sans);font-size:16px;
+  padding:12px 0;outline:none;
+  transition:border-color 0.2s;
+}
+.field-input:focus,.field-select:focus,.field-textarea:focus{border-bottom-color:var(--coral)}
+.field-textarea{min-height:120px;resize:none}
+.field-select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%230D0D0D'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 0 center}
+
+.form-submit-btn{
+  background:var(--coral);color:#fff;border:none;
+  width:100%;padding:20px;
+  font-family:var(--font-sans);font-size:14px;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  cursor:pointer;border-radius:100px;margin-top:16px;
+  transition:transform 0.2s,box-shadow 0.2s;
+}
+.form-submit-btn:hover{transform:scale(1.02);box-shadow:0 8px 24px rgba(255,77,46,0.3)}
+
+.contact-side{}
+.contact-info-block{margin-bottom:48px}
+.contact-info-label{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--coral);margin-bottom:12px;
+}
+.contact-info-val{font-size:18px;font-weight:600;line-height:1.5}
+
+.color-swatches{display:flex;gap:8px;margin-top:48px;flex-wrap:wrap}
+.swatch{width:48px;height:48px;border-radius:50%;transition:transform 0.2s;cursor:pointer}
+.swatch:hover{transform:scale(1.2)}
+
+/* FOOTER */
+footer{
+  background:var(--ink);padding:40px 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid rgba(244,240,232,0.06);
+}
+.footer-logo{font-size:22px;font-weight:800;letter-spacing:4px;color:var(--cream)}
+.footer-copy{font-family:var(--font-mono);font-size:11px;color:rgba(244,240,232,0.3)}
+.footer-dot{width:8px;height:8px;background:var(--coral);border-radius:50%;animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:0.5}}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* Services dark section label */
+.section-label-light{color:rgba(244,240,232,0.3)}
+.section-label-light::before{background:var(--coral)}
+
+@media(max-width:900px){
+  nav{padding:20px 24px}
+  .hero-home{padding:100px 24px 40px}
+  .work-grid{grid-template-columns:1fr}
+  .work-card:nth-child(3){grid-column:auto}
+  .services-section{padding:64px 24px}
+  .services-grid{grid-template-columns:1fr}
+  .process-section{padding:64px 24px}
+  .process-item{grid-template-columns:60px 1fr;gap:20px}
+  .process-desc{display:none}
+  .about-split{grid-template-columns:1fr}
+  .about-left,.about-right{padding:60px 32px}
+  .team-row{grid-template-columns:1fr;padding:0 24px 48px}
+  .contact-full{padding:64px 24px}
+  .contact-head{grid-template-columns:1fr}
+  .contact-body{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  footer{flex-direction:column;gap:16px;text-align:center}
+}
+
+@media (max-width: 900px) {
+  /* NAV */
+  nav {
+    padding: 16px 20px;
+  }
+
+  .nav-links {
+    gap: 16px;
+  }
+
+  .nav-logo {
+    font-size: 20px;
+    letter-spacing: 3px;
+  }
+
+  /* HERO */
+  .hero-home {
+    padding: 100px 20px 40px;
+  }
+
+  .hero-title {
+    font-size: clamp(48px, 14vw, 80px);
+    letter-spacing: -2px;
+  }
+
+  .hero-sub-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .hero-desc {
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  .hero-cta-wrap {
+    flex-wrap: wrap;
+  }
+
+  .hero-bg-circle {
+    width: 400px;
+    height: 400px;
+    right: -120px;
+  }
+
+  /* WORK GRID */
+  .work-section {
+    padding: 64px 20px;
+  }
+
+  .work-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .work-inner {
+    height: 320px !important;
+  }
+
+  .work-card:nth-child(1) .work-inner {
+    height: 360px !important;
+  }
+
+  /* SERVICES */
+  .services-section {
+    padding: 64px 20px;
+  }
+
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* PROCESS */
+  .process-section {
+    padding: 64px 20px;
+  }
+
+  .process-item {
+    grid-template-columns: 50px 1fr;
+    gap: 16px;
+  }
+
+  .process-name {
+    font-size: 22px;
+  }
+
+  .process-desc {
+    display: none;
+  }
+
+  /* ABOUT */
+  .about-split {
+    grid-template-columns: 1fr;
+  }
+
+  .about-left,
+  .about-right {
+    padding: 60px 24px;
+  }
+
+  .about-big-text {
+    font-size: clamp(40px, 12vw, 70px);
+  }
+
+  /* TEAM */
+  .team-row {
+    grid-template-columns: 1fr;
+    padding: 0 20px 40px;
+  }
+
+  /* CONTACT */
+  .contact-full {
+    padding: 64px 20px;
+  }
+
+  .contact-head {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .contact-big {
+    font-size: clamp(48px, 14vw, 80px);
+  }
+
+  .contact-body {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* FOOTER */
+  footer {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+    padding: 24px 20px;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">FORMA</div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" id="nav-home" class="active">Work</a></li>
+    <li><a onclick="showPage('about')" id="nav-about">Studio</a></li>
+    <li><a onclick="showPage('contact')" id="nav-contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ══ HOME ══ -->
+<div id="home" class="page active">
+  <section class="hero-home">
+    <div class="hero-bg-circle"></div>
+    <div class="hero-ticker">
+      <span><span class="ticker-dot"></span>Brand Studio · Est. 2018</span>
+      <span>New York / London / Tokyo</span>
+      <span>Available for 2025 projects</span>
+    </div>
+    <div class="hero-main">
+      <div class="hero-title-wrap">
+        <div class="hero-title">
+          WE<br>
+          <span class="outline">MAKE</span><br>
+          <span class="coral">BRANDS</span><br>
+          MATTER.
+        </div>
+      </div>
+      <div class="hero-sub-row">
+        <p class="hero-desc">A creative studio obsessed with building brand identities that cut through noise and leave a mark on culture.</p>
+        <div class="hero-cta-wrap">
+          <button class="btn-blob" onclick="showPage('contact')">Start a Project</button>
+          <button class="btn-ghost" onclick="showPage('about')">Our Studio</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee-bar">
+    <div class="marquee-track">
+      <span class="marquee-word">Brand Identity<span class="marquee-sep">✦</span></span>
+      <span class="marquee-word">Visual Systems<span class="marquee-sep">✦</span></span>
+      <span class="marquee-word">Motion Design<span class="marquee-sep">✦</span></span>
+      <span class="marquee-word">Digital Experience<span class="marquee-sep">✦</span></span>
+      <span class="marquee-word">Art Direction<span class="marquee-sep">✦</span></span>
+      <span class="marquee-word">Strategy<span class="marquee-sep">✦</span></span>
+      <span class="marquee-word">Brand Identity<span class="marquee-sep">✦</span></span>
+      <span class="marquee-word">Visual Systems<span class="marquee-sep">✦</span></span>
+      <span class="marquee-word">Motion Design<span class="marquee-sep">✦</span></span>
+      <span class="marquee-word">Digital Experience<span class="marquee-sep">✦</span></span>
+      <span class="marquee-word">Art Direction<span class="marquee-sep">✦</span></span>
+      <span class="marquee-word">Strategy<span class="marquee-sep">✦</span></span>
+    </div>
+  </div>
+
+  <section class="work-section">
+    <div class="section-label">Selected Work</div>
+    <div class="work-grid">
+      <div class="work-card">
+        <div class="work-inner">
+          <div class="shape s1"></div><div class="shape s2"></div>
+          <div class="work-arrow">↗</div>
+          <div class="work-tag">Brand Identity · 2024</div>
+          <div class="work-title">Lumière<br>Cosmetics</div>
+          <div class="work-meta">Identity · Packaging · Campaign</div>
+        </div>
+      </div>
+      <div class="work-card">
+        <div class="work-inner">
+          <div class="shape s1"></div>
+          <div class="work-arrow">↗</div>
+          <div class="work-tag">Rebrand · 2024</div>
+          <div class="work-title">Axis<br>Finance</div>
+          <div class="work-meta">Strategy · Visual System · Digital</div>
+        </div>
+      </div>
+      <div class="work-card">
+        <div class="work-inner">
+          <div class="shape s2"></div>
+          <div class="work-arrow">↗</div>
+          <div class="work-tag">Launch · 2023</div>
+          <div class="work-title">Nori<br>Foods</div>
+          <div class="work-meta">Identity · Motion · Web</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="services-section">
+    <div class="section-label section-label-light">What We Do</div>
+    <div class="services-grid">
+      <div class="service-item">
+        <div class="service-num">01</div>
+        <div class="service-title">Brand Strategy</div>
+        <p class="service-desc">We dig deep into your market, audience, and ambition to build a strategic foundation that everything else stands on.</p>
+        <div class="service-tags">
+          <span class="tag">Positioning</span><span class="tag">Naming</span><span class="tag">Messaging</span>
+        </div>
+      </div>
+      <div class="service-item">
+        <div class="service-num">02</div>
+        <div class="service-title">Visual Identity</div>
+        <p class="service-desc">Logos, color systems, typography, iconography — every visual asset your brand needs to show up consistently and powerfully.</p>
+        <div class="service-tags">
+          <span class="tag">Logo</span><span class="tag">Color</span><span class="tag">Type</span>
+        </div>
+      </div>
+      <div class="service-item">
+        <div class="service-num">03</div>
+        <div class="service-title">Digital Experience</div>
+        <p class="service-desc">Websites and digital products that express your brand with the same precision as your identity — and convert.</p>
+        <div class="service-tags">
+          <span class="tag">Web</span><span class="tag">Motion</span><span class="tag">UX</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="process-section">
+    <div class="section-label">How We Work</div>
+    <div class="process-list">
+      <div class="process-item">
+        <div class="process-step">01</div>
+        <div class="process-name">Discover</div>
+        <div class="process-desc">Immersive research into your world, market, and audience.</div>
+      </div>
+      <div class="process-item">
+        <div class="process-step">02</div>
+        <div class="process-name">Define</div>
+        <div class="process-desc">A clear strategic direction and creative brief.</div>
+      </div>
+      <div class="process-item">
+        <div class="process-step">03</div>
+        <div class="process-name">Design</div>
+        <div class="process-desc">Beautiful, considered visual work built to last.</div>
+      </div>
+      <div class="process-item">
+        <div class="process-step">04</div>
+        <div class="process-name">Deliver</div>
+        <div class="process-desc">Complete brand system, guidelines, and launch support.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-logo">FORMA</div>
+    <div class="footer-dot"></div>
+    <div class="footer-copy">© 2024 Forma Studio · All rights reserved</div>
+  </footer>
+</div>
+
+<!-- ══ ABOUT ══ -->
+<div id="about" class="page">
+  <div class="about-split">
+    <div class="about-left">
+      <div class="about-big-text">
+        WE ARE<br>
+        <span class="accent">FORMA</span>
+        STUDIO.
+      </div>
+      <div class="about-stat-list">
+        <div class="about-stat">
+          <div class="about-stat-num">140+</div>
+          <div class="about-stat-text">Brands built from the ground up across 22 industries</div>
+        </div>
+        <div class="about-stat">
+          <div class="about-stat-num">8</div>
+          <div class="about-stat-text">International design awards in the last three years</div>
+        </div>
+        <div class="about-stat">
+          <div class="about-stat-num">6yr</div>
+          <div class="about-stat-text">Average client relationship duration — because we go deep</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-right">
+      <p class="about-manifesto">We believe a brand is not a logo. It's a <em>living system</em> — a set of ideas, emotions, and promises that companies make to the world.</p>
+      <p class="about-body-text">Founded in 2018 by creative director Mara Kovac and strategist Jin Park, Forma grew from a two-person Brooklyn loft into an international studio with offices in New York, London, and Tokyo.</p>
+      <p class="about-body-text">We work with startups ready to launch with authority, and with established companies who know it's time for a reinvention. Our process is rigorous, our output is beautiful, and our clients tend to stay for years.</p>
+      <div style="margin-top:40px">
+        <button class="btn-blob" onclick="showPage('contact')">Work With Us</button>
+      </div>
+    </div>
+  </div>
+  <div class="team-row">
+    <div class="team-bubble">
+      <div class="team-bubble-bg"></div>
+      <div class="team-glyph">🎨</div>
+      <div class="team-name">Mara Kovac</div>
+      <div class="team-role">Creative Director</div>
+    </div>
+    <div class="team-bubble">
+      <div class="team-bubble-bg"></div>
+      <div class="team-glyph">📐</div>
+      <div class="team-name">Jin Park</div>
+      <div class="team-role">Strategy Director</div>
+    </div>
+    <div class="team-bubble">
+      <div class="team-bubble-bg"></div>
+      <div class="team-glyph">✏️</div>
+      <div class="team-name">Ella Brennan</div>
+      <div class="team-role">Lead Designer</div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-logo">FORMA</div>
+    <div class="footer-dot"></div>
+    <div class="footer-copy">© 2024 Forma Studio · All rights reserved</div>
+  </footer>
+</div>
+
+<!-- ══ CONTACT ══ -->
+<div id="contact" class="page">
+  <div class="contact-full">
+    <div class="contact-head">
+      <div class="contact-big">LET'S<span>TALK.</span></div>
+      <p class="contact-intro">We take on a limited number of projects each quarter. Tell us about your brand — and let's figure out if we're the right fit for each other.</p>
+    </div>
+    <div class="contact-body">
+      <div>
+        <div class="form-row">
+          <div class="field"><label class="field-label">First Name</label><input class="field-input" placeholder="Mara" id="c-first"/></div>
+          <div class="field"><label class="field-label">Last Name</label><input class="field-input" placeholder="Kovac" id="c-last"/></div>
+        </div>
+        <div class="field"><label class="field-label">Email</label><input class="field-input" type="email" placeholder="hello@yourbrand.com" id="c-email"/></div>
+        <div class="field"><label class="field-label">Company</label><input class="field-input" placeholder="Your brand name" id="c-company"/></div>
+        <div class="field">
+          <label class="field-label">Service Needed</label>
+          <select class="field-select field-input" id="c-service">
+            <option value="">Select a service…</option>
+            <option>Brand Strategy</option>
+            <option>Visual Identity</option>
+            <option>Full Brand Build</option>
+            <option>Digital Experience</option>
+            <option>Rebrand</option>
+          </select>
+        </div>
+        <div class="field"><label class="field-label">Tell us about your project</label><textarea class="field-textarea" placeholder="What's the goal, the timeline, the challenge?" id="c-msg"></textarea></div>
+        <button class="form-submit-btn" onclick="submitBranding()">Send It →</button>
+        <div id="b-success" style="display:none;margin-top:16px;font-family:var(--font-mono);font-size:12px;color:var(--coral);letter-spacing:2px">✦ WE'LL BE IN TOUCH WITHIN 24 HRS</div>
+      </div>
+      <div class="contact-side">
+        <div class="contact-info-block">
+          <div class="contact-info-label">New York (HQ)</div>
+          <div class="contact-info-val">34 Bond Street, 4th Floor<br>New York, NY 10012</div>
+        </div>
+        <div class="contact-info-block">
+          <div class="contact-info-label">Email</div>
+          <div class="contact-info-val">hello@formastudio.co</div>
+        </div>
+        <div class="contact-info-block">
+          <div class="contact-info-label">New Inquiries</div>
+          <div class="contact-info-val">+1 212 555 8844</div>
+        </div>
+        <div class="contact-info-block">
+          <div class="contact-info-label">Current Availability</div>
+          <div class="contact-info-val" style="color:var(--coral)">● Accepting Q2 2025 Projects</div>
+        </div>
+        <div class="color-swatches">
+          <div class="swatch" style="background:var(--coral)" title="Coral"></div>
+          <div class="swatch" style="background:var(--mint)" title="Mint"></div>
+          <div class="swatch" style="background:var(--lavender)" title="Lavender"></div>
+          <div class="swatch" style="background:var(--gold)" title="Gold"></div>
+          <div class="swatch" style="background:var(--ink)" title="Ink"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-logo">FORMA</div>
+    <div class="footer-dot"></div>
+    <div class="footer-copy">© 2024 Forma Studio · All rights reserved</div>
+  </footer>
+</div>
+
+<script>
+// Cursor
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'});
+function animateRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animateRing)}
+animateRing();
+document.querySelectorAll('button,a,.work-card,.process-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.transform='translate(-50%,-50%) scale(2.5)';ring.style.width='60px';ring.style.height='60px'});
+  el.addEventListener('mouseleave',()=>{cursor.style.transform='translate(-50%,-50%) scale(1)';ring.style.width='40px';ring.style.height='40px'});
+});
+
+// Navigation
+function showPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(n).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('nav-'+n).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Form
+function submitBranding(){
+  const e=document.getElementById('c-email').value.trim();
+  const m=document.getElementById('c-msg').value.trim();
+  if(!e||!m){alert('Please fill in your email and project details.');return;}
+  document.getElementById('b-success').style.display='block';
+  ['c-first','c-last','c-email','c-company','c-msg'].forEach(id=>{document.getElementById(id).value=''});
+  setTimeout(()=>{document.getElementById('b-success').style.display='none'},6000);
+}
+</script>
+</body>
+</html>
